@@ -6,11 +6,11 @@ learns from the frames and actions of each level's published training data: no r
 that learn nothing and to the best possible policy.
 
 It was built after a post on X of 13 December 2026 that called JEPA solved, and after
-[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa), an unofficial reconstruction, which reports 51.7%
-on 40 LIBERO tasks. It tests neither. It asks a smaller question, where solved has an exact meaning: Grid9's worlds
-are small enough to compute the best possible score, so there is a ceiling to reach, and wmaudit measures how much of
-a score memory alone explains. That is the only sense in which anything is solved here. It says nothing about robots,
-LIBERO or large models.
+[open_solved_jepa](https://github.com/vanwayplus/open_solved_jepa), an unofficial reconstruction, which reports 57.5% on
+40 LIBERO tasks with 10 demonstrations per task, and 51.7% with 20. It tests neither. It asks a smaller question, where
+solved has an exact meaning: Grid9's worlds are small enough to compute the best possible score, so there is a ceiling
+to reach, and wmaudit measures how much of a score memory alone explains. That is the only sense in which anything is
+solved here. It says nothing about robots, LIBERO or large models.
 
 In short:
 
