@@ -1,0 +1,89 @@
+{
+ "wmaudit": "0.1.0",
+ "results": [
+  {
+   "name": "grid9-l0-far",
+   "budget": 16,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "copies": false,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 0,
+    "lookup (state)": 997,
+    "lookup (pixels)": 185,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 27,
+   "recorded_elsewhere": 27,
+   "by_size": {}
+  },
+  {
+   "name": "grid9-l1-far",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "copies": false,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 0,
+    "lookup (state)": 313,
+    "lookup (pixels)": 101,
+    "best possible": 975
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 38,
+   "recorded_elsewhere": 38,
+   "by_size": {}
+  },
+  {
+   "name": "grid9-l2-far",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "copies": false,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 0,
+    "lookup (state)": 319,
+    "lookup (pixels)": 0,
+    "best possible": 975
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 0,
+   "recorded_elsewhere": 0,
+   "by_size": {}
+  },
+  {
+   "name": "grid9-l4-far",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "copies": false,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 0,
+    "lookup (state)": 334,
+    "lookup (pixels)": 190,
+    "best possible": 978
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 214,
+   "recorded_elsewhere": 214,
+   "by_size": {}
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+  "source": "https://huggingface.co/datasets/CleanJepa/results/tree/0b978d66ab2f02ad03282fa4ec9666080c7cde8a/grid9/2026-12-06",
+  "licence": "MIT",
+  "tasks": 50,
+  "solved": {
+    "grid9-l0": {
+      "LeWM": 16,
+      "LpWM": 11,
+      "DINO-WM": 44,
+      "VICReg WM": 21,
+      "Token WM": 42,
+      "SADL": 19,
+      "INTACT (CEM)": 17,
+      "INTACT (direct)": 15
+    },
+    "grid9-l1": {
+      "LeWM": 32,
+      "LpWM": 25,
+      "DINO-WM": 35,
+      "VICReg WM": 25,
+      "Token WM": 26,
+      "SADL": 24,
+      "INTACT (CEM)": 36,
+      "INTACT (direct)": 18
+    },
+    "grid9-l2": {
+      "LeWM": 17,
+      "LpWM": 13,
+      "DINO-WM": 31,
+      "VICReg WM": 12,
+      "Token WM": 8,
+      "SADL": 12,
+      "INTACT (CEM)": 12,
+      "INTACT (direct)": 1
+    },
+    "grid9-l3": {
+      "LeWM": 12,
+      "LpWM": 13,
+      "DINO-WM": 10,
+      "VICReg WM": 10,
+      "Token WM": 3,
+      "SADL": 9,
+      "INTACT (CEM)": 28,
+      "INTACT (direct)": 4
+    },
+    "grid9-l4": {
+      "LeWM": 38,
+      "LpWM": 43,
+      "DINO-WM": 38,
+      "VICReg WM": 32,
+      "Token WM": 39,
+      "SADL": 26,
+      "INTACT (CEM)": 39,
+      "INTACT (direct)": 43
+    },
+    "grid9-l5": {
+      "LeWM": 33,
+      "LpWM": 34,
+      "DINO-WM": 40,
+      "VICReg WM": 30,
+      "Token WM": 25,
+      "SADL": 31,
+      "INTACT (CEM)": 30,
+      "INTACT (direct)": 50
+    }
+  }
+}

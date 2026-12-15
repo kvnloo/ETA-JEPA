@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]  # The first versions that read `license = "MIT"`.
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "etajepa"
+version = "0.1.0"
+description = "A JEPA world model and a planner for CleanJepa's Grid9, trained from frames and audited with wmaudit"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+keywords = ["world models", "JEPA", "planning", "Grid9", "benchmark"]
+dependencies = [
+    # Exactly this version: `evaluate.py` adds a policy called "lookup (table)" to wmaudit's report, and a wmaudit
+    # that has a baseline of that name would show it twice or write over it. Its `grid9` extra brings CleanJepa.
+    "wmaudit[grid9]==0.2.0",
+    "torch>=2",
+    "numpy>=1.24",
+]
+
+[project.urls]
+Repository = "https://github.com/plouis01/ETA-JEPA"
+Issues = "https://github.com/plouis01/ETA-JEPA/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+# Install it in place (`pip install -e .`): the models, the results and the reference files stay in the folders
+# of the repository, where the package looks for them.
+[tool.setuptools]
+packages = ["etajepa"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905"]  # zip() is only used on sequences of equal length.

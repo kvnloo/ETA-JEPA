@@ -1,0 +1,110 @@
+{
+ "full": {
+  "grid9-l0": 200,
+  "grid9-l1": 200,
+  "grid9-l2": 200,
+  "grid9-l3": 200,
+  "grid9-l4": 200,
+  "grid9-l5": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1-far": 195,
+  "grid9-l2-far": 195,
+  "grid9-l4-far": 195
+ },
+ "an encoder without keypoints": {
+  "grid9-l0": 200,
+  "grid9-l0-far": 200,
+  "grid9-l2": 39,
+  "grid9-l3": "not played: 53,515 states in the graph one move from the 4,581 of the training data"
+ },
+ "no rescaling of the latent space": {
+  "grid9-l3": "not played: 56,789 states in the graph one move from the 4,581 of the training data",
+  "grid9-l0": 200
+ },
+ "SIGReg in place of the inverse model": {
+  "grid9-l2": "not played: 47,001 distinct states among the 60,000 training frames",
+  "grid9-l0": 200
+ },
+ "one hypothesis": {
+  "grid9-l4": 200,
+  "grid9-l4-far": 158,
+  "grid9-l5": 200
+ },
+ "graph without the states of the training data": {
+  "grid9-l0-far": 200,
+  "grid9-l4-far": 196,
+  "grid9-l3": 200
+ },
+ "shooting, by the distance at the end": {
+  "grid9-l0": 24,
+  "grid9-l0-far": 50,
+  "grid9-l1": 23,
+  "grid9-l1-far": 8,
+  "grid9-l3": 88,
+  "grid9-l4-far": 17
+ },
+ "shooting, by the distance along the way": {
+  "grid9-l0": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1": 199,
+  "grid9-l1-far": 48,
+  "grid9-l3": 127,
+  "grid9-l4-far": 14
+ },
+ "no world model: a table of the training frames": {
+  "grid9-l0": 200,
+  "grid9-l1": 200,
+  "grid9-l2": 35,
+  "grid9-l3": 197,
+  "grid9-l4": 200,
+  "grid9-l5": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1-far": 195,
+  "grid9-l2-far": 0,
+  "grid9-l4-far": 194
+ },
+ "trained again, from seed 1": {
+  "grid9-l0": 200,
+  "grid9-l1": 200,
+  "grid9-l2": 200,
+  "grid9-l3": 200,
+  "grid9-l4": 200,
+  "grid9-l5": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1-far": 195,
+  "grid9-l2-far": 195,
+  "grid9-l4-far": 193
+ },
+ "trained again, from seed 2": {
+  "grid9-l0": 200,
+  "grid9-l1": 200,
+  "grid9-l2": 200,
+  "grid9-l3": 200,
+  "grid9-l4": 200,
+  "grid9-l5": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1-far": 195,
+  "grid9-l2-far": 195,
+  "grid9-l4-far": 194
+ },
+ "seed 1, kept though its encoder found nothing": {
+  "grid9-l2": 45,
+  "grid9-l2-far": 0
+ },
+ "seed 2, kept though its encoder found nothing": {
+  "grid9-l2": 37,
+  "grid9-l2-far": 0
+ },
+ "the best possible policy, which knows the rules": {
+  "grid9-l0": 200,
+  "grid9-l1": 200,
+  "grid9-l2": 200,
+  "grid9-l3": 200,
+  "grid9-l4": 200,
+  "grid9-l5": 200,
+  "grid9-l0-far": 200,
+  "grid9-l1-far": 195,
+  "grid9-l2-far": 195,
+  "grid9-l4-far": 194
+ }
+}

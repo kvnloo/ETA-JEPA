@@ -1,0 +1,152 @@
+{
+ "doors moved": {
+  "l1": {
+   "as trained": {
+    "through a door": {
+     "solved": 134,
+     "tasks": 134,
+     "can be solved": 134,
+     "moves into a wall, per task": 0.0
+    },
+    "within a room": {
+     "solved": 66,
+     "tasks": 66,
+     "can be solved": 66,
+     "moves into a wall, per task": 0.0
+    }
+   },
+   "one door moved by two cells": {
+    "through a door": {
+     "solved": 24,
+     "tasks": 134,
+     "can be solved": 134,
+     "moves into a wall, per task": 9.5
+    },
+    "within a room": {
+     "solved": 66,
+     "tasks": 66,
+     "can be solved": 66,
+     "moves into a wall, per task": 0.0
+    }
+   },
+   "both doors moved": {
+    "through a door": {
+     "solved": 1,
+     "tasks": 135,
+     "can be solved": 135,
+     "moves into a wall, per task": 12.8
+    },
+    "within a room": {
+     "solved": 65,
+     "tasks": 65,
+     "can be solved": 65,
+     "moves into a wall, per task": 0.0
+    }
+   }
+  },
+  "l2": {
+   "as trained": {
+    "through a door": {
+     "solved": 134,
+     "tasks": 134,
+     "can be solved": 134,
+     "moves into a wall, per task": 0.0
+    },
+    "within a room": {
+     "solved": 66,
+     "tasks": 66,
+     "can be solved": 66,
+     "moves into a wall, per task": 0.0
+    }
+   },
+   "one door moved by two cells": {
+    "through a door": {
+     "solved": 25,
+     "tasks": 134,
+     "can be solved": 134,
+     "moves into a wall, per task": 9.4
+    },
+    "within a room": {
+     "solved": 66,
+     "tasks": 66,
+     "can be solved": 66,
+     "moves into a wall, per task": 0.0
+    }
+   },
+   "both doors moved": {
+    "through a door": {
+     "solved": 1,
+     "tasks": 135,
+     "can be solved": 135,
+     "moves into a wall, per task": 12.8
+    },
+    "within a room": {
+     "solved": 65,
+     "tasks": 65,
+     "can be solved": 65,
+     "moves into a wall, per task": 0.0
+    }
+   }
+  }
+ },
+ "encoder": {
+  "the audited model of L1": {
+   "7 and 1": 4.954463861395197e-07,
+   "3 and 5": 6.73879981150094e-07,
+   "1 and 3": 0.1168893352150917,
+   "8 and 8": 0.23377753794193268
+  },
+  "an encoder with random weights, seed 0": {
+   "7 and 1": 4.669768713938538e-07,
+   "3 and 5": 7.330758649004565e-07,
+   "1 and 3": 0.1943182498216629,
+   "8 and 8": 0.3886360228061676
+  },
+  "an encoder with random weights, seed 1": {
+   "7 and 1": 5.842084647156298e-07,
+   "3 and 5": 8.97847371561511e-07,
+   "1 and 3": 0.6595488786697388,
+   "8 and 8": 1.3190972805023193
+  },
+  "an encoder with random weights, seed 2": {
+   "7 and 1": 5.261334763417835e-07,
+   "3 and 5": 1.1069290621890104e-06,
+   "1 and 3": 0.5612561702728271,
+   "8 and 8": 1.122511386871338
+  }
+ },
+ "many mazes": {
+  "training seed": 0,
+  "mazes shown": 60,
+  "states found": 81,
+  "true states": 3900,
+  "mazes that it was shown": {
+   "through a door": {
+    "solved": 8,
+    "tasks": 118,
+    "can be solved": 116,
+    "moves into a wall, per task": 17.5
+   },
+   "within a room": {
+    "solved": 82,
+    "tasks": 82,
+    "can be solved": 82,
+    "moves into a wall, per task": 0.0
+   }
+  },
+  "mazes that it was not shown": {
+   "through a door": {
+    "solved": 17,
+    "tasks": 117,
+    "can be solved": 117,
+    "moves into a wall, per task": 16.1
+   },
+   "within a room": {
+    "solved": 83,
+    "tasks": 83,
+    "can be solved": 83,
+    "moves into a wall, per task": 0.0
+   }
+  }
+ }
+}

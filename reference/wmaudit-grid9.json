@@ -1,0 +1,275 @@
+{
+ "wmaudit": "0.1.0",
+ "results": [
+  {
+   "name": "grid9-l0",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 123,
+    "lookup (state)": 1000,
+    "lookup (pixels)": 1000,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 998,
+   "recorded_elsewhere": 998,
+   "by_size": {
+    "10": {
+     "lookup (state)": 815,
+     "lookup (pixels)": 569
+    },
+    "20": {
+     "lookup (state)": 967,
+     "lookup (pixels)": 786
+    },
+    "50": {
+     "lookup (state)": 1000,
+     "lookup (pixels)": 967
+    },
+    "100": {
+     "lookup (state)": 1000,
+     "lookup (pixels)": 979
+    },
+    "200": {
+     "lookup (state)": 1000,
+     "lookup (pixels)": 999
+    },
+    "500": {
+     "lookup (state)": 1000,
+     "lookup (pixels)": 999
+    }
+   }
+  },
+  {
+   "name": "grid9-l1",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 186,
+    "lookup (state)": 1000,
+    "lookup (pixels)": 996,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 995,
+   "recorded_elsewhere": 995,
+   "by_size": {
+    "10": {
+     "lookup (state)": 767,
+     "lookup (pixels)": 536
+    },
+    "20": {
+     "lookup (state)": 934,
+     "lookup (pixels)": 822
+    },
+    "50": {
+     "lookup (state)": 969,
+     "lookup (pixels)": 939
+    },
+    "100": {
+     "lookup (state)": 985,
+     "lookup (pixels)": 967
+    },
+    "200": {
+     "lookup (state)": 995,
+     "lookup (pixels)": 990
+    },
+    "500": {
+     "lookup (state)": 1000,
+     "lookup (pixels)": 998
+    }
+   }
+  },
+  {
+   "name": "grid9-l2",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 186,
+    "lookup (state)": 1000,
+    "lookup (pixels)": 241,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 999,
+   "recorded_elsewhere": 999,
+   "by_size": {
+    "10": {
+     "lookup (state)": 712,
+     "lookup (pixels)": 193
+    },
+    "20": {
+     "lookup (state)": 877,
+     "lookup (pixels)": 212
+    },
+    "50": {
+     "lookup (state)": 979,
+     "lookup (pixels)": 217
+    },
+    "100": {
+     "lookup (state)": 987,
+     "lookup (pixels)": 214
+    },
+    "200": {
+     "lookup (state)": 996,
+     "lookup (pixels)": 205
+    },
+    "500": {
+     "lookup (state)": 999,
+     "lookup (pixels)": 224
+    }
+   }
+  },
+  {
+   "name": "grid9-l3",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 51,
+    "lookup (state)": 880,
+    "lookup (pixels)": 687,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 613,
+   "recorded_elsewhere": 613,
+   "by_size": {
+    "10": {
+     "lookup (state)": 155,
+     "lookup (pixels)": 99
+    },
+    "20": {
+     "lookup (state)": 209,
+     "lookup (pixels)": 122
+    },
+    "50": {
+     "lookup (state)": 320,
+     "lookup (pixels)": 222
+    },
+    "100": {
+     "lookup (state)": 481,
+     "lookup (pixels)": 329
+    },
+    "200": {
+     "lookup (state)": 620,
+     "lookup (pixels)": 427
+    },
+    "500": {
+     "lookup (state)": 782,
+     "lookup (pixels)": 594
+    }
+   }
+  },
+  {
+   "name": "grid9-l4",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 0,
+    "random actions": 96,
+    "lookup (state)": 906,
+    "lookup (pixels)": 902,
+    "best possible": 999
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 998,
+   "recorded_elsewhere": 998,
+   "by_size": {
+    "10": {
+     "lookup (state)": 653,
+     "lookup (pixels)": 382
+    },
+    "20": {
+     "lookup (state)": 824,
+     "lookup (pixels)": 569
+    },
+    "50": {
+     "lookup (state)": 834,
+     "lookup (pixels)": 739
+    },
+    "100": {
+     "lookup (state)": 890,
+     "lookup (pixels)": 818
+    },
+    "200": {
+     "lookup (state)": 856,
+     "lookup (pixels)": 852
+    },
+    "500": {
+     "lookup (state)": 893,
+     "lookup (pixels)": 894
+    }
+   }
+  },
+  {
+   "name": "grid9-l5",
+   "budget": 25,
+   "tasks": 50,
+   "runs": 20,
+   "episodes": 1000,
+   "frames": 60000,
+   "solved": {
+    "do nothing": 93,
+    "random actions": 287,
+    "lookup (state)": 999,
+    "lookup (pixels)": 999,
+    "best possible": 1000
+   },
+   "solved_at_start": 0,
+   "cut_from_training": 0,
+   "recorded": 1000,
+   "recorded_elsewhere": 1000,
+   "by_size": {
+    "10": {
+     "lookup (state)": 882,
+     "lookup (pixels)": 727
+    },
+    "20": {
+     "lookup (state)": 961,
+     "lookup (pixels)": 925
+    },
+    "50": {
+     "lookup (state)": 992,
+     "lookup (pixels)": 989
+    },
+    "100": {
+     "lookup (state)": 997,
+     "lookup (pixels)": 995
+    },
+    "200": {
+     "lookup (state)": 996,
+     "lookup (pixels)": 995
+    },
+    "500": {
+     "lookup (state)": 994,
+     "lookup (pixels)": 994
+    }
+   }
+  }
+ ]
+}

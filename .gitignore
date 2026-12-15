@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# Models and audits other than the published ones: `train --name` and `evaluate --out` write them here.
+runs/*
+!runs/l[0-5].pt
+results-*/
