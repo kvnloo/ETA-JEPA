@@ -88,7 +88,13 @@ def learn(patches: torch.Tensor, actions: torch.Tensor, args: argparse.Namespace
     raise RuntimeError(f"the encoder found nothing that the actions move, with {TRIES} seeds")
 
 
-def refine(model: WorldModel, states: torch.Tensor, actions: torch.Tensor, args: argparse.Namespace) -> None:
+def refine(
+    model: WorldModel,
+    states: torch.Tensor,
+    actions: torch.Tensor,
+    args: argparse.Namespace,
+    patches: torch.Tensor | None = None,
+) -> None:
     """Fit a new predictor to the latent states of the training frames, which no longer change.
 
     The predictor that trained with the encoder aimed at a moving target, and planning needs errors far below the
@@ -97,14 +103,33 @@ def refine(model: WorldModel, states: torch.Tensor, actions: torch.Tensor, args:
     is more than one outcome, they then move apart, each to the outcome that it is closest to. With a small width from
     the start, some would stay between two outcomes for good.
 
+    With `patches`, the model also gets a map of `args.map` features (see `model.Map`), and the predictor is shown it
+    around the keypoints that the latent state moves (see `keypoints`). The map learns with the predictor, from the
+    same loss: it keeps of a patch what helps to tell where a move leads. Each window is shown the map of another
+    frame of its episode, drawn at random. What has moved since then is of no use to the predictor, and what stays in
+    its place is. The latent states stay as they are.
+
+    With `args.whole`, the predictor is shown the whole map instead, laid out from the middle of the frame wherever
+    the keypoints are. That is only for comparison.
+
     Args:
         states: (E, T, D) the latent states of the training frames.
         actions: (E, T, A) float32.
+        patches: (E, T, patches, pixels) uint8, the training frames cut into patches.
     """
     device, (count, length), near = states.device, states.shape[:2], model.near.item()
     old = model.predictor
-    model.predictor = Predictor(old.dim, old.hypotheses, action_dim=actions.shape[-1]).to(device)
-    optimiser = torch.optim.AdamW(model.predictor.parameters(), args.lr, weight_decay=1e-4)
+    if patches is None:
+        model.predictor = Predictor(old.dim, old.hypotheses, action_dim=actions.shape[-1]).to(device)
+        learning = list(model.predictor.parameters())
+    else:
+        back, reach = keypoints(model, patches, states), 1
+        if args.whole:  # One place that no state moves, the middle of the frame, and all of the frame around it.
+            back, reach = torch.zeros(old.dim + 1, 2), round(patches.shape[2] ** 0.5) // 2
+        model.draw(args.map, back.shape[1] // 2, reach)
+        model.predictor.back.copy_(back)
+        learning = [*model.predictor.parameters(), *model.map.parameters()]
+    optimiser = torch.optim.AdamW(learning, args.lr, weight_decay=1e-4)
     schedule = torch.optim.lr_scheduler.OneCycleLR(optimiser, args.lr, total_steps=args.refine, pct_start=0.05)
     window = torch.arange(3, device=device)
     started = time.time()
@@ -112,17 +137,61 @@ def refine(model: WorldModel, states: torch.Tensor, actions: torch.Tensor, args:
         width = 2 * near / 16 ** min(1.0, step / (0.7 * args.refine))
         episode = torch.randint(count, (args.refine_batch, 1), device=device)
         first = torch.randint(length - 2, (args.refine_batch, 1), device=device)
+        maps = None
+        if patches is not None:
+            other = torch.randint(length, (args.refine_batch,), device=device)
+            maps = model.map(patches[episode[:, 0], other])
         error, surprise = rollout_loss(
-            model.predictor, states[episode, first + window], actions[episode, first + window], args.blur, width
+            model.predictor, states[episode, first + window], actions[episode, first + window], args.blur, width, maps
         )
         optimiser.zero_grad(set_to_none=True)
         (error + surprise).backward()
-        torch.nn.utils.clip_grad_norm_(model.predictor.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_(learning, 1.0)
         optimiser.step()
         schedule.step()
         if step % 1000 == 0 or step == args.refine - 1:
             log = f"error {error.item():.5f} surprise {surprise.item():.4f} width {width:.3f}"
             print(f"predictor {step:5d} {log} ({time.time() - started:.0f} s)", flush=True)
+
+
+CLOSE = 0.1  # Of a patch. A detector is read back from the latent state if it comes back this close, on average.
+
+
+@torch.no_grad()
+def keypoints(model: WorldModel, patches: torch.Tensor, states: torch.Tensor, batch: int = 2000) -> torch.Tensor:
+    """Where in the frame the things are that a latent state moves, as a linear map from the state.
+
+    The detectors of the encoder report positions, and a latent state is a linear map of them. Least squares reads
+    each detector's position back from the latent states of the training frames. A detector that follows what the
+    actions move comes back exactly. One that looks at what never moves, or at what the latent state has dropped,
+    comes back as the same place for every state, and is left out. Detectors that come back as the same places count
+    once.
+
+    Args:
+        patches: (E, T, patches, pixels) uint8, the training frames cut into patches.
+        states: (E, T, D) their latent states.
+
+    Returns:
+        (D + 1, 2 K): a latent state with a 1 after it, times this, is the row and the column of each of K keypoints,
+        from -1 to 1.
+    """
+    flat = patches.flatten(0, 1)
+    points = torch.cat([model.encoder.points(flat[i : i + batch]) for i in range(0, len(flat), batch)])
+    points = points.flatten(1).cpu().double().numpy()  # (N, 2 P)
+    given = np.concatenate([states.flatten(0, 1).cpu().double().numpy(), np.ones((len(flat), 1))], 1)
+    back = np.linalg.lstsq(given, points, rcond=None)[0]  # (D + 1, 2 P)
+    step = 2 / (round(patches.shape[2] ** 0.5) - 1)  # Between two patches that are next to each other.
+    missed = np.sqrt(((given @ back - points) ** 2).reshape(len(flat), -1, 2).sum(-1).mean(0)) / step  # (P,)
+    known = np.concatenate([model.known.cpu().double().numpy(), np.ones((len(model.known), 1))], 1)
+    places = (known @ back).reshape(len(known), -1, 2) / step  # (S, P, 2) at each state of the training data.
+    moved = (places.max(0) - places.min(0)).max(-1)  # (P,) patches between the two states that are furthest apart.
+    kept = []
+    for point in np.flatnonzero((missed < CLOSE) & (moved >= 1)):
+        if all(np.abs(places[:, point] - places[:, other]).max() > CLOSE for other in kept):
+            kept.append(point)
+    print(f"{len(kept)} keypoints that the latent state moves, of {len(missed)} detectors", flush=True)
+    columns = [2 * point + axis for point in kept for axis in (0, 1)]
+    return torch.from_numpy(back[:, columns]).float().to(states.device)
 
 
 @torch.no_grad()
@@ -272,6 +341,10 @@ def parse(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--batch", type=int, default=128)
     parser.add_argument("--refine", type=int, default=3000, help="steps that fit the predictor alone, at the end")
     parser.add_argument("--refine-batch", type=int, default=512)
+    parser.add_argument(
+        "--map", type=int, default=0, help="features of a map that the predictor is shown (default: none)"
+    )
+    parser.add_argument("--whole", action="store_true", help="show it the whole map, not what is around the keypoints")
     parser.add_argument("--lr", type=float, default=1e-3)
     return parser.parse_args(argv)
 
@@ -286,7 +359,7 @@ def main(argv: list[str] | None = None) -> None:
     model = learn(patches, actions, args)
     states = measure(model, patches)
     save(model, args, path)  # Already, so that the encoder is not lost if the next step fails.
-    refine(model, states, actions, args)
+    refine(model, states, actions, args, patches if args.map else None)
     save(model, args, path)
     print(f"saved {path}")
 

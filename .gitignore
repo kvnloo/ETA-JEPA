@@ -6,7 +6,9 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
-# Models and audits other than the published ones: `train --name` and `evaluate --out` write them here.
+# Models and audits other than the published ones: `train --name`, `mazes`, `maps` and `evaluate --out` write them here.
 runs/*
 !runs/l[0-5].pt
+!runs/mazes-0.pt
+!runs/maps-0.pt
 results-*/

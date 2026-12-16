@@ -5,10 +5,12 @@ import pytest
 import torch
 from torch import nn
 
-from etajepa.model import Encoder, Predictor, cut, rollout_loss
-from etajepa.train import directions, groups, known_states, same_state_distance
+from etajepa.model import Encoder, Predictor, WorldModel, cut, look, rollout_loss
+from etajepa.train import directions, groups, keypoints, known_states, same_state_distance
 
 BLUE = torch.tensor([38, 110, 235], dtype=torch.uint8)
+GREEN = torch.tensor([40, 200, 60], dtype=torch.uint8)
+RED = torch.tensor([220, 40, 40], dtype=torch.uint8)
 
 
 def test_cut_keeps_the_pixels_of_a_patch_together():
@@ -134,3 +136,57 @@ def test_directions_keep_what_tells_states_apart_however_faint():
 def test_groups_number_the_distinct_states():
     states = np.array([[0.0, 0], [3, 0], [0.1, 0], [3, 0.2], [0, 5]])
     assert groups(states, near=0.5).tolist() == [0, 1, 0, 1, 2]
+
+
+def test_a_look_gives_what_a_map_shows_around_a_place():
+    axis = torch.linspace(-1, 1, 9)
+    positions = torch.cartesian_prod(axis, axis)
+    maps = torch.arange(1.0, 82).reshape(1, 81, 1)  # The patch of row r and column c shows 9 r + c + 1.
+    # The middle of the frame, its top left corner, and halfway between the middle patch and the one below it.
+    places = torch.tensor([[[0, 0], [-1, -1], [0.125, 0]]])
+    middle = torch.tensor([[31.0, 32, 33], [40, 41, 42], [49, 50, 51]])
+    corner = torch.tensor([[0.0, 0, 0], [0, 1, 2], [0, 10, 11]])  # Beyond the edge there is nothing.
+    shown = look(maps, places, positions).reshape(3, 3, 3)
+    np.testing.assert_allclose(shown, torch.stack([middle, corner, middle + 4.5]), atol=1e-5)
+    wide = look(maps, places[:, :1], positions, reach=2).reshape(5, 5)
+    assert wide[0].tolist() == [21, 22, 23, 24, 25] and wide[:, 0].tolist() == [21, 30, 39, 48, 57]
+    both = look(torch.cat([maps, -maps], -1), places, positions)  # Two features of each patch stay next to each other.
+    np.testing.assert_allclose(both.reshape(27, 2), torch.stack([shown.flatten(), -shown.flatten()], 1), atol=1e-5)
+    # Four patches to each side of the middle is the whole frame, patch by patch.
+    np.testing.assert_allclose(look(maps, places[:, :1], positions, reach=4), maps.flatten(1), atol=1e-5)
+
+
+class Colours(nn.Module):
+    """Stands in for four detectors: two score a patch by how blue it is, one by how green and one by how red."""
+
+    def forward(self, pixels: torch.Tensor) -> torch.Tensor:
+        red, green, blue = pixels[:, :64].mean(1), pixels[:, 64:128].mean(1), pixels[:, 128:].mean(1)
+        return torch.stack([blue - red, blue - red, green - (red + blue) / 2, red - (green + blue) / 2], 1)
+
+
+def test_keypoints_are_the_things_that_the_latent_state_moves():
+    """Planted: the latent state is where the blue thing is. A green thing moves too, but the state has dropped it,
+    and a red thing never moves. It is in the last column, where the other two never go, so it always shows."""
+    rng = np.random.default_rng(0)
+    blue, green = rng.integers(0, 8, (600, 2)), rng.integers(0, 8, (600, 2))
+    frames = torch.full((600, 3, 72, 72), 255, dtype=torch.uint8)
+    for frame, (row, column), (other_row, other_column) in zip(frames, blue, green):
+        frame[:, 16:24, 64:72] = RED[:, None, None]
+        frame[:, 8 * other_row : 8 * other_row + 8, 8 * other_column : 8 * other_column + 8] = GREEN[:, None, None]
+        frame[:, 8 * row : 8 * row + 8, 8 * column : 8 * column + 8] = BLUE[:, None, None]
+    model = WorldModel(torch.zeros(5, 2), dim=4).eval()
+    model.encoder = Encoder(dim=4, points=4).eval()
+    model.encoder.detect = Colours()
+    with torch.no_grad():
+        model.encoder.sharpness.fill_(50)
+        model.encoder.mix.weight.zero_()
+        model.encoder.mix.weight[0, 0] = model.encoder.mix.weight[1, 1] = 4  # The row and the column, in patches.
+    patches = cut(frames)[None]
+    with torch.no_grad():
+        states = model.encode(patches[0])[None]
+    model.known = torch.unique(states[0].round(decimals=3), dim=0)
+    assert len(model.known) == 64
+    back = keypoints(model, patches, states)
+    assert back.shape == (5, 2)  # One keypoint: the two detectors of the blue thing count once.
+    places = torch.cat([states[0], torch.ones(600, 1)], 1) @ back
+    np.testing.assert_allclose(places, blue / 4 - 1, atol=1e-3)  # Rows and columns run from -1 to 1.

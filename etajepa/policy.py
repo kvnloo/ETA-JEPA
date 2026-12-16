@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from etajepa.model import WorldModel
+from etajepa.model import WorldModel, cut
 from etajepa.plan import SURE, Graph, Plan
 
 
@@ -15,15 +15,23 @@ class Agent:
 
     def __init__(self, model: WorldModel):
         self.model, self.graph = model.eval(), Graph(model)
-        self.graph.ask(np.arange(self.graph.count))
+        # Whether the predictor is shown a map of the frame. It then says nothing before a task shows its frame.
+        self.reads = getattr(model, "map", None) is not None
+        if not self.reads:
+            self.graph.ask(np.arange(self.graph.count))
         # Whether every move leads from a state of the training frames to another. Planning then changes nothing.
-        self.closed = bool(self.graph.asked[: self.graph.count].all())
+        self.closed = not self.reads and bool(self.graph.asked[: self.graph.count].all())
         self.moves = model.moves.cpu().numpy()
 
     @torch.no_grad()
     def encode(self, frames: torch.Tensor) -> np.ndarray:
         """(B, 3, H, W) uint8 frames -> (B, D) latent states."""
         return self.model(frames.to(self.model.moves.device)).cpu().numpy()
+
+    @torch.no_grad()
+    def look(self, frames: torch.Tensor) -> torch.Tensor:
+        """(B, 3, H, W) uint8 frames -> (B, patches, C) their maps, if the model has a map."""
+        return self.model.map(cut(frames.to(self.model.moves.device), self.model.encoder.patch))
 
 
 class Run:
@@ -34,6 +42,9 @@ class Run:
     states beyond those of the training frames, every task gets a copy from the start, because planning then asks it
     about them. The agent's graph stays as it was, so what a task meets or imagines changes nothing for the other
     tasks, or for those of a later run.
+
+    If the model has a map, every task also gets a copy from the start, and its predictor is shown the map of the
+    task's first frame for as long as the task lasts. So each task plans in the world that its own frame shows.
 
     Args:
         goal_frames: (B, 3, H, W) uint8, the goal of each task.
@@ -66,6 +77,9 @@ class Run:
         """
         states, moves = self.agent.encode(frames), self.agent.moves
         actions = np.zeros((len(states), moves.shape[1]), np.float32)
+        if self.agent.reads and self.graphs[0].maps is None:  # These are the first frames.
+            for graph, maps in zip(self.graphs, self.agent.look(frames)):
+                graph.maps = maps[None]
         for task in np.flatnonzero(active):
             node = self.node(task, states[task])
             plan = self.plans[task]

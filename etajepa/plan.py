@@ -64,10 +64,14 @@ class Graph:
     is corrected to a state that the encoder has given wherever there is one, and errors do not add up along a plan.
     What the predictor says elsewhere becomes a node that it imagined. All nodes are kept: the graph is a memo of the
     predictor, and each state is asked about once.
+
+    A predictor that is shown a map of the frame (see `model.Map`) is shown `maps`. Where a move leads then depends on
+    the frame that the map is of, so such a graph belongs to one task.
     """
 
     def __init__(self, model: WorldModel):
         self.model, self.near, self.largest = model, float(model.near), LARGEST
+        self.maps: torch.Tensor | None = None  # (1, patches, C) the map to show the predictor, if it takes one.
         moves, hypotheses = len(model.moves), model.settings["hypotheses"]
         self.count = 0
         self.states = np.zeros((1024, model.settings["dim"]), np.float32)
@@ -133,8 +137,9 @@ class Graph:
             return
         moves = self.model.moves
         states = torch.from_numpy(self.states[nodes]).to(moves.device)
+        shown = () if self.maps is None else (self.maps.expand(len(nodes) * len(moves), -1, -1),)
         outcomes, log_probability = self.model.predictor(
-            states.repeat_interleave(len(moves), 0), moves.repeat(len(nodes), 1)
+            states.repeat_interleave(len(moves), 0), moves.repeat(len(nodes), 1), *shown
         )
         outcomes = outcomes.unflatten(0, (len(nodes), len(moves))).cpu().numpy()  # (n, N, M, D)
         chance = log_probability.exp().unflatten(0, (len(nodes), len(moves))).cpu().numpy()  # (n, N, M)

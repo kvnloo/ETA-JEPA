@@ -144,3 +144,56 @@ def test_tasks_share_the_graph_while_nothing_is_new():
     run = Run(agent, frames([(0, 4), (0, 5)]), np.random.default_rng(0))
     run.act(frames([(4, 4), (0, 0)]), np.array([True, True]), steps_left=25)
     assert run.graphs[0] is agent.graph and run.graphs[1] is agent.graph and agent.graph.count == 81
+
+
+BLACK = torch.zeros(3, dtype=torch.uint8)
+
+
+class Reader(Exact):
+    """A world model that knows the rules of the empty board and reads the walls from a map of the frame, where a
+    black patch is a wall: a move into one leaves the agent where it is."""
+
+    def __init__(self):
+        super().__init__("l0")
+        self.encoder = type("Encoder", (), {"patch": 8})
+
+    def map(self, patches: torch.Tensor) -> torch.Tensor:
+        """(B, 81, 192) uint8 -> (B, 81, 1) whether each patch is black."""
+        return (patches == 0).all(-1, keepdim=True).float()
+
+    def predictor(self, states: torch.Tensor, actions: torch.Tensor, maps: torch.Tensor):
+        after, log_chance = super().predictor(states, actions)
+        wall = maps[torch.arange(len(states)), after[:, 0].round().long() @ GRID, 0] > 0
+        after[wall] = states[wall, None]
+        return after, log_chance
+
+
+def walled(doors: tuple[int, int], cells: list[tuple[int, int]]) -> torch.Tensor:
+    """(N, 3, 72, 72) frames of a board with black walls in columns 3 and 5, a door in each, and the agent."""
+    images = frames(cells)
+    for column, door in zip((3, 5), doors):
+        for row in set(range(9)) - {door}:
+            images[:, :, 8 * row : 8 * row + 8, 8 * column : 8 * column + 8] = BLACK[:, None, None]
+    return images
+
+
+def test_each_task_plans_in_the_maze_that_its_own_frame_shows():
+    """Two tasks from the top left corner to the top right one, in mazes whose doors are in other rows. Each takes 22
+    moves (see `test_mazes.py`), and with the map of the other maze neither way exists."""
+    agent = Agent(Reader())
+    assert agent.reads and not agent.closed and not agent.graph.asked.any()  # Nothing to plan with before a frame.
+    mazes = [(1, 7), (7, 1)]
+    run = Run(agent, torch.cat([walled(doors, [(0, 8)]) for doors in mazes]), np.random.default_rng(0))
+    cells, took = [(0, 0), (0, 0)], [0, 0]
+    for left in range(25, 0, -1):
+        active = np.array([cell != (0, 8) for cell in cells])
+        moves = run.act(torch.cat([walled(doors, [cell]) for doors, cell in zip(mazes, cells)]), active, left)
+        for task in np.flatnonzero(active):
+            row, column = cells[task][0] + int(moves[task, 0]), cells[task][1] + int(moves[task, 1])
+            free = 0 <= row < 9 and 0 <= column < 9 and (column not in (3, 5) or row == mazes[task][column == 5])
+            assert free  # No move runs into a wall.
+            cells[task], took[task] = (row, column), took[task] + 1
+    assert cells == [(0, 8), (0, 8)] and took == [22, 22]
+    mine, other = run.graphs
+    assert mine is not other and mine is not agent.graph and not torch.equal(mine.maps, other.maps)
+    assert not agent.graph.asked.any() and agent.graph.maps is None  # The agent's graph is as it was.

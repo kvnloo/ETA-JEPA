@@ -1,0 +1,1094 @@
+{
+ "development": {
+  "0": {
+   "training seed": 0,
+   "mazes shown": 45,
+   "keypoints": 1,
+   "tasks": {
+    "mazes that it was shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 15,
+       "tasks": 113,
+       "can be solved": 112,
+       "moves into a wall, per task": 16.2
+      },
+      "within a room": {
+       "solved": 87,
+       "tasks": 87,
+       "can be solved": 87,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "with the whole map": {
+      "through a door": {
+       "solved": 15,
+       "tasks": 113,
+       "can be solved": 112,
+       "moves into a wall, per task": 15.8
+      },
+      "within a room": {
+       "solved": 87,
+       "tasks": 87,
+       "can be solved": 87,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 112,
+       "tasks": 113,
+       "can be solved": 112,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 87,
+       "tasks": 87,
+       "can be solved": 87,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "mazes that it was not shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 6,
+       "tasks": 116,
+       "can be solved": 116,
+       "moves into a wall, per task": 17.4
+      },
+      "within a room": {
+       "solved": 84,
+       "tasks": 84,
+       "can be solved": 84,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "with the whole map": {
+      "through a door": {
+       "solved": 6,
+       "tasks": 116,
+       "can be solved": 116,
+       "moves into a wall, per task": 17.6
+      },
+      "within a room": {
+       "solved": 84,
+       "tasks": 84,
+       "can be solved": 84,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 116,
+       "tasks": 116,
+       "can be solved": 116,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 84,
+       "tasks": 84,
+       "can be solved": 84,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "played": {
+  "training seed": 0,
+  "mazes shown": 60,
+  "keypoints": 1,
+  "shown": [
+   "the maze with doors in rows 1 and 7",
+   "the maze with doors in rows 7 and 1"
+  ],
+  "tasks": {
+   "mazes that it was shown": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 8,
+      "tasks": 118,
+      "can be solved": 116,
+      "moves into a wall, per task": 17.5
+     },
+     "within a room": {
+      "solved": 82,
+      "tasks": 82,
+      "can be solved": 82,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 116,
+      "tasks": 118,
+      "can be solved": 116,
+      "moves into a wall, per task": 0.1
+     },
+     "within a room": {
+      "solved": 82,
+      "tasks": 82,
+      "can be solved": 82,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 57,
+      "tasks": 118,
+      "can be solved": 116,
+      "moves into a wall, per task": 3.1
+     },
+     "within a room": {
+      "solved": 82,
+      "tasks": 82,
+      "can be solved": 82,
+      "moves into a wall, per task": 0.2
+     }
+    }
+   },
+   "mazes that it was not shown": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 17,
+      "tasks": 117,
+      "can be solved": 117,
+      "moves into a wall, per task": 16.1
+     },
+     "within a room": {
+      "solved": 83,
+      "tasks": 83,
+      "can be solved": 83,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 117,
+      "tasks": 117,
+      "can be solved": 117,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 83,
+      "tasks": 83,
+      "can be solved": 83,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 3,
+      "tasks": 117,
+      "can be solved": 117,
+      "moves into a wall, per task": 5.2
+     },
+     "within a room": {
+      "solved": 22,
+      "tasks": 83,
+      "can be solved": 83,
+      "moves into a wall, per task": 3.6
+     }
+    }
+   },
+   "the maze with doors in rows 1 and 7": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 13,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 17.2
+     },
+     "within a room": {
+      "solved": 66,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 134,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 66,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 38,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 3.6
+     },
+     "within a room": {
+      "solved": 61,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 0.3
+     }
+    }
+   },
+   "the maze with doors in rows 3 and 7": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 6,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 18.2
+     },
+     "within a room": {
+      "solved": 66,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 134,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 66,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 2,
+      "tasks": 134,
+      "can be solved": 134,
+      "moves into a wall, per task": 5.3
+     },
+     "within a room": {
+      "solved": 23,
+      "tasks": 66,
+      "can be solved": 66,
+      "moves into a wall, per task": 3.8
+     }
+    }
+   },
+   "the maze with doors in rows 7 and 1": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 14,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 17.3
+     },
+     "within a room": {
+      "solved": 65,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 135,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 65,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 135,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 65,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 0.0
+     }
+    }
+   },
+   "walls in columns 2 and 6": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 14,
+      "tasks": 129,
+      "can be solved": 128,
+      "moves into a wall, per task": 17.4
+     },
+     "within a room": {
+      "solved": 66,
+      "tasks": 71,
+      "can be solved": 71,
+      "moves into a wall, per task": 1.5
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 122,
+      "tasks": 129,
+      "can be solved": 128,
+      "moves into a wall, per task": 0.3
+     },
+     "within a room": {
+      "solved": 62,
+      "tasks": 71,
+      "can be solved": 71,
+      "moves into a wall, per task": 1.3
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 3,
+      "tasks": 129,
+      "can be solved": 128,
+      "moves into a wall, per task": 5.7
+     },
+     "within a room": {
+      "solved": 22,
+      "tasks": 71,
+      "can be solved": 71,
+      "moves into a wall, per task": 3.9
+     }
+    }
+   },
+   "walls in rows 3 and 5": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 7,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 16.8
+     },
+     "within a room": {
+      "solved": 62,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 3.2
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 84,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 4.7
+     },
+     "within a room": {
+      "solved": 63,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 0.4
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 0,
+      "tasks": 135,
+      "can be solved": 135,
+      "moves into a wall, per task": 5.7
+     },
+     "within a room": {
+      "solved": 19,
+      "tasks": 65,
+      "can be solved": 65,
+      "moves into a wall, per task": 4.1
+     }
+    }
+   },
+   "one wall, in column 4": {
+    "the model without a map": {
+     "through a door": {
+      "solved": 8,
+      "tasks": 98,
+      "can be solved": 98,
+      "moves into a wall, per task": 17.1
+     },
+     "within a room": {
+      "solved": 102,
+      "tasks": 102,
+      "can be solved": 102,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the model with a map": {
+     "through a door": {
+      "solved": 98,
+      "tasks": 98,
+      "can be solved": 98,
+      "moves into a wall, per task": 0.0
+     },
+     "within a room": {
+      "solved": 102,
+      "tasks": 102,
+      "can be solved": 102,
+      "moves into a wall, per task": 0.0
+     }
+    },
+    "the table": {
+     "through a door": {
+      "solved": 1,
+      "tasks": 98,
+      "can be solved": 98,
+      "moves into a wall, per task": 3.6
+     },
+     "within a room": {
+      "solved": 17,
+      "tasks": 102,
+      "can be solved": 102,
+      "moves into a wall, per task": 3.3
+     }
+    }
+   }
+  }
+ },
+ "other seeds": {
+  "1": {
+   "training seed": 1,
+   "mazes shown": 60,
+   "keypoints": 1,
+   "shown": [
+    "the maze with doors in rows 1 and 7",
+    "the maze with doors in rows 7 and 1"
+   ],
+   "tasks": {
+    "mazes that it was shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 9,
+       "tasks": 118,
+       "can be solved": 116,
+       "moves into a wall, per task": 17.2
+      },
+      "within a room": {
+       "solved": 82,
+       "tasks": 82,
+       "can be solved": 82,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 116,
+       "tasks": 118,
+       "can be solved": 116,
+       "moves into a wall, per task": 0.1
+      },
+      "within a room": {
+       "solved": 82,
+       "tasks": 82,
+       "can be solved": 82,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "mazes that it was not shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 13,
+       "tasks": 117,
+       "can be solved": 117,
+       "moves into a wall, per task": 16.7
+      },
+      "within a room": {
+       "solved": 83,
+       "tasks": 83,
+       "can be solved": 83,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 117,
+       "tasks": 117,
+       "can be solved": 117,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 83,
+       "tasks": 83,
+       "can be solved": 83,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 1 and 7": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 12,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 17.5
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 134,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 3 and 7": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 7,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 18.3
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 134,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 7 and 1": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 13,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 17.6
+      },
+      "within a room": {
+       "solved": 65,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 135,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 65,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "walls in columns 2 and 6": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 14,
+       "tasks": 129,
+       "can be solved": 128,
+       "moves into a wall, per task": 17.7
+      },
+      "within a room": {
+       "solved": 67,
+       "tasks": 71,
+       "can be solved": 71,
+       "moves into a wall, per task": 1.2
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 127,
+       "tasks": 129,
+       "can be solved": 128,
+       "moves into a wall, per task": 0.4
+      },
+      "within a room": {
+       "solved": 71,
+       "tasks": 71,
+       "can be solved": 71,
+       "moves into a wall, per task": 0.4
+      }
+     }
+    },
+    "walls in rows 3 and 5": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 10,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 17.2
+      },
+      "within a room": {
+       "solved": 60,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.9
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 78,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 5.0
+      },
+      "within a room": {
+       "solved": 61,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.6
+      }
+     }
+    },
+    "one wall, in column 4": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 13,
+       "tasks": 98,
+       "can be solved": 98,
+       "moves into a wall, per task": 16.5
+      },
+      "within a room": {
+       "solved": 102,
+       "tasks": 102,
+       "can be solved": 102,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 98,
+       "tasks": 98,
+       "can be solved": 98,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 102,
+       "tasks": 102,
+       "can be solved": 102,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    }
+   }
+  },
+  "2": {
+   "training seed": 2,
+   "mazes shown": 60,
+   "keypoints": 2,
+   "shown": [
+    "the maze with doors in rows 1 and 7",
+    "the maze with doors in rows 7 and 1"
+   ],
+   "tasks": {
+    "mazes that it was shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 10,
+       "tasks": 118,
+       "can be solved": 116,
+       "moves into a wall, per task": 17.4
+      },
+      "within a room": {
+       "solved": 82,
+       "tasks": 82,
+       "can be solved": 82,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 116,
+       "tasks": 118,
+       "can be solved": 116,
+       "moves into a wall, per task": 0.1
+      },
+      "within a room": {
+       "solved": 82,
+       "tasks": 82,
+       "can be solved": 82,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "mazes that it was not shown": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 14,
+       "tasks": 117,
+       "can be solved": 117,
+       "moves into a wall, per task": 16.7
+      },
+      "within a room": {
+       "solved": 83,
+       "tasks": 83,
+       "can be solved": 83,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 117,
+       "tasks": 117,
+       "can be solved": 117,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 83,
+       "tasks": 83,
+       "can be solved": 83,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 1 and 7": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 11,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 17.7
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 134,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 3 and 7": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 9,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 17.8
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 134,
+       "tasks": 134,
+       "can be solved": 134,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 66,
+       "tasks": 66,
+       "can be solved": 66,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "the maze with doors in rows 7 and 1": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 21,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 16.6
+      },
+      "within a room": {
+       "solved": 65,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 135,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 0.0
+      },
+      "within a room": {
+       "solved": 65,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "walls in columns 2 and 6": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 13,
+       "tasks": 129,
+       "can be solved": 128,
+       "moves into a wall, per task": 17.8
+      },
+      "within a room": {
+       "solved": 68,
+       "tasks": 71,
+       "can be solved": 71,
+       "moves into a wall, per task": 0.9
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 128,
+       "tasks": 129,
+       "can be solved": 128,
+       "moves into a wall, per task": 0.1
+      },
+      "within a room": {
+       "solved": 71,
+       "tasks": 71,
+       "can be solved": 71,
+       "moves into a wall, per task": 0.0
+      }
+     }
+    },
+    "walls in rows 3 and 5": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 7,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 13.7
+      },
+      "within a room": {
+       "solved": 48,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 2.0
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 17,
+       "tasks": 135,
+       "can be solved": 135,
+       "moves into a wall, per task": 11.3
+      },
+      "within a room": {
+       "solved": 34,
+       "tasks": 65,
+       "can be solved": 65,
+       "moves into a wall, per task": 4.0
+      }
+     }
+    },
+    "one wall, in column 4": {
+     "the model without a map": {
+      "through a door": {
+       "solved": 3,
+       "tasks": 98,
+       "can be solved": 98,
+       "moves into a wall, per task": 11.8
+      },
+      "within a room": {
+       "solved": 43,
+       "tasks": 102,
+       "can be solved": 102,
+       "moves into a wall, per task": 3.4
+      }
+     },
+     "the model with a map": {
+      "through a door": {
+       "solved": 14,
+       "tasks": 98,
+       "can be solved": 98,
+       "moves into a wall, per task": 7.2
+      },
+      "within a room": {
+       "solved": 53,
+       "tasks": 102,
+       "can be solved": 102,
+       "moves into a wall, per task": 2.3
+      }
+     }
+    }
+   }
+  }
+ },
+ "latent states": {
+  "0": {
+   "mazes that it was shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "mazes that it was not shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 1 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 3 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 7 and 1": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in columns 2 and 6": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in rows 3 and 5": {
+    "tasks": 200,
+    "moved beyond the threshold": 9,
+    "furthest, in steps of the agent": 0.59
+   },
+   "one wall, in column 4": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.1
+   }
+  },
+  "1": {
+   "mazes that it was shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "mazes that it was not shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 1 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 3 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 7 and 1": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in columns 2 and 6": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in rows 3 and 5": {
+    "tasks": 200,
+    "moved beyond the threshold": 27,
+    "furthest, in steps of the agent": 0.73
+   },
+   "one wall, in column 4": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.43
+   }
+  },
+  "2": {
+   "mazes that it was shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "mazes that it was not shown": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 1 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 3 and 7": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "the maze with doors in rows 7 and 1": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in columns 2 and 6": {
+    "tasks": 200,
+    "moved beyond the threshold": 0,
+    "furthest, in steps of the agent": 0.0
+   },
+   "walls in rows 3 and 5": {
+    "tasks": 200,
+    "moved beyond the threshold": 179,
+    "furthest, in steps of the agent": 4.83
+   },
+   "one wall, in column 4": {
+    "tasks": 200,
+    "moved beyond the threshold": 169,
+    "furthest, in steps of the agent": 4.57
+   }
+  }
+ }
+}

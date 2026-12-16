@@ -1,4 +1,5 @@
-"""Training end to end, on a small recording of the empty board: the agent then solves every task."""
+"""Training end to end, on a small recording of the empty board: the agent then solves every task. And the predictor
+that is shown a map, on a small recording of mazes."""
 
 import argparse
 import math
@@ -6,11 +7,13 @@ import math
 import numpy as np
 import pytest
 import torch
+from torch import nn
 from wmaudit import rollout
 from wmaudit.benchmarks.cleanjepa_grid9.grid9_env import ACTION_VECS, Grid9Env
 from wmaudit.benchmarks.grid9 import Grid9
 
-from etajepa.model import WorldModel, cut
+from etajepa.mazes import draw, record, score
+from etajepa.model import Encoder, WorldModel, cut
 from etajepa.policy import Agent, Planner
 from etajepa.train import LOST, TRIES, learn, measure, parse, refine, train
 
@@ -52,6 +55,47 @@ def test_an_agent_trained_on_frames_solves_the_empty_board():
     bench = Grid9("l0", seed=11, tasks=40)
     assert rollout(bench, Planner(agent)).all()
     assert agent.graph.count == 81  # The predictor imagined no state that is not a cell.
+
+
+class Blueness(nn.Module):
+    """Stands in for two detectors of an encoder: each scores a patch by how blue it is, and only the agent is blue."""
+
+    def forward(self, pixels: torch.Tensor) -> torch.Tensor:
+        return (pixels[:, 128:].mean(1) - pixels[:, :64].mean(1))[:, None].expand(-1, 2)
+
+
+def test_a_predictor_that_is_shown_a_map_finds_doors_that_it_never_saw_together():
+    """Planted: an encoder that shows where the agent is and nothing of the maze, like the trained ones. Each recorded
+    episode has one of nine mazes. The tasks are in a tenth: each of its doors was shown, with another door in the
+    other wall."""
+    torch.manual_seed(0)
+    shown = np.array([(row, (row + 3) % 9) for row in range(9)])
+    frames, moves = record(shown, np.random.default_rng(0), episodes=300)
+    patches, actions = cut(torch.from_numpy(frames).permute(0, 1, 4, 2, 3)), torch.from_numpy(moves)
+    model = WorldModel(torch.from_numpy(ACTION_VECS), dim=4)
+    model.encoder = Encoder(dim=4, points=2).eval()
+    model.encoder.detect = Blueness()
+    with torch.no_grad():
+        model.encoder.sharpness.fill_(50)
+        model.encoder.mix.weight.copy_(torch.eye(4))
+    states = measure(model, patches)
+    assert len(model.known) == 81 and (model.basis != 0).any(0).sum() == 2  # The agent's cell, whatever the maze.
+    args = settings(refine=500, refine_batch=128)
+    tasks = [(2, 2)], 60
+
+    refine(model, states, actions, args)
+    blind = score(Agent(model), draw("l1", *tasks, seed=1))["through a door"]
+    assert blind["solved"] < blind["tasks"] // 4  # Without a map, it cannot know where the doors of a task are.
+
+    args.map = 4
+    refine(model, states, actions, args, patches)
+    assert model.settings["points"] == 1  # The two detectors are one keypoint: the agent.
+    agent = Agent(model)
+    assert agent.reads and not agent.graph.asked.any()  # It says nothing before a task shows its frame.
+    counts = score(agent, draw("l1", *tasks, seed=1))
+    door, room = counts["through a door"], counts["within a room"]
+    assert door["solved"] == door["can be solved"] == door["tasks"] > 30
+    assert room["solved"] == room["tasks"] and door["moves into a wall, per task"] == 0
 
 
 def test_a_run_whose_inverse_model_still_guesses_is_started_over(monkeypatch):

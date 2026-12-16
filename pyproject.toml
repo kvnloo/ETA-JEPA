@@ -25,6 +25,7 @@ Issues = "https://github.com/plouis01/ETA-JEPA/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+figures = ["matplotlib>=3.8"]  # For the scripts in `assets`, which draw the figures of README.md. It brings Pillow.
 
 # Install it in place (`pip install -e .`): the models, the results and the reference files stay in the folders
 # of the repository, where the package looks for them.

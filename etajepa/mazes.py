@@ -11,6 +11,9 @@ mazes here have the same two walls, with their doors in other rows.
 - With `--train`, the method is trained, unchanged, on episodes that each have a maze of their own, with 60 of the 81
   pairs of doors. It then plays in those mazes and in the other 21.
 
+`maps.py` gives that model a map of the frame, and plays the same tasks. It has files of its own, and writes none of
+the files that this writes.
+
 Everything runs on CleanJepa's `Grid9Env`, in wmaudit's copy, with other walls. A task is a start and a goal among the
 free cells of its maze, with Grid9's budget of 25 moves. Like `diagnose.py`, this knows where the agent is, to draw the
 tasks and to tell when one is solved. The agent sees frames only.
@@ -23,6 +26,7 @@ import json
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +38,7 @@ from wmaudit.report import table
 from etajepa.evaluate import RESULTS
 from etajepa.model import Encoder, cut
 from etajepa.policy import Agent, Run
+from etajepa.table import Table
 from etajepa.train import RUNS, learn, load, measure, parse, pick_device, refine, save
 
 COLUMNS = (3, 5)  # Of the two walls.
@@ -43,21 +48,26 @@ MOVED = {"as trained": TRAINED, "one door moved by two cells": (3, 7), "both doo
 OTHERS = {"7 and 1": (7, 1), "3 and 5": (3, 5), "1 and 3": (1, 3), "8 and 8": (8, 8)}
 BUDGET = 25  # Moves per task, as in Grid9.
 HELD = 21  # Of the 81 pairs of doors, never shown in training.
+DEV = 15  # Of the other 60, set aside while the model with a map was developed (see `maps.py`).
 PLAYED = ("mazes that it was shown", "mazes that it was not shown")  # By a model trained on many mazes.
 
 
-def maze(doors: tuple[int, int]) -> np.ndarray:
-    """(9, 9) bool, the walls of the maze that has its doors in these rows."""
+def maze(doors: tuple[int, ...], columns: tuple[int, ...] = COLUMNS, turned: bool = False) -> np.ndarray:
+    """(9, 9) bool, the walls of the maze that has its doors in these rows.
+
+    The other arguments give mazes of other shapes (see `maps.py`): a wall in each of `columns`, with its door in the
+    row given for it. With `turned`, rows and columns swap: the walls lie across the board, and `doors` are columns.
+    """
     walls = np.zeros((GRID_SIZE, GRID_SIZE), bool)
-    walls[:, COLUMNS] = True
-    walls[doors, COLUMNS] = False
-    return walls
+    walls[:, columns] = True
+    walls[doors, columns] = False
+    return walls.T if turned else walls
 
 
-def world(level: str, doors: tuple[int, int], seed: int) -> Grid9Env:
-    """A world of the level with another maze. Only L1 and L2 draw their walls."""
+def world(level: str, doors: tuple[int, ...], seed: int, **shape) -> Grid9Env:
+    """A world of the level with another maze (see `maze`). Only L1 and L2 draw their walls."""
     env = Grid9Env(level, seed)
-    env.walls = maze(doors)
+    env.walls = maze(doors, **shape)
     env.free_cells = np.argwhere(~env.walls)
     return env
 
@@ -103,13 +113,22 @@ class Tasks:
     solvable: np.ndarray
 
 
-def draw(level: str, mazes: list[tuple[int, int]], tasks: int, seed: int) -> Tasks:
-    """Draw tasks: for each, a maze from the list, then a start and a goal among its free cells."""
+def draw(
+    level: str,
+    mazes: list[tuple[int, ...]],
+    tasks: int,
+    seed: int,
+    columns: tuple[int, ...] = COLUMNS,
+    turned: bool = False,
+) -> Tasks:
+    """Draw tasks: for each, a maze from the list of doors, then a start and a goal among its free cells. `columns`
+    and `turned` say where the walls are (see `maze`)."""
     rng = np.random.default_rng(seed)
     worlds, goals, frames, through, solvable = [], [], [], [], []
+    edges = [edge for column in columns for edge in (column, column + 1)]  # Where a wall begins, and the next room.
     for task in range(tasks):
         doors = mazes[0] if len(mazes) == 1 else mazes[rng.integers(len(mazes))]
-        env = world(level, doors, 1000 * seed + task)
+        env = world(level, doors, 1000 * seed + task, columns=columns, turned=turned)
         free = env.free_cells
         start = goal = free[0]
         while (start == goal).all():
@@ -117,20 +136,42 @@ def draw(level: str, mazes: list[tuple[int, int]], tasks: int, seed: int) -> Tas
         env.reset(state={"agent": goal})
         frames.append(env.render())
         env.reset(state={"agent": start})
-        rooms = np.digitize([start[1], goal[1]], [COLUMNS[0], COLUMNS[0] + 1, COLUMNS[1], COLUMNS[1] + 1])
+        rooms = np.digitize([start[1 - turned], goal[1 - turned]], edges)
         worlds.append(env), goals.append(goal), through.append(rooms[0] != rooms[1])
         solvable.append(moves_to(env.walls, goal)[tuple(start)] <= BUDGET)
     return Tasks(worlds, np.array(goals), images(np.stack(frames)), np.array(through), np.array(solvable))
 
 
-def play(agent: Agent, tasks: Tasks, seed: int) -> tuple[np.ndarray, np.ndarray]:
-    """Let the agent play the tasks, whose worlds move with it.
+class Recall:
+    """A table of training frames on B tasks, called like `policy.Run`. The table asks a benchmark for the frames of
+    its tasks, and this stands in for one."""
+
+    def __init__(self, table: Table, goal_frames: torch.Tensor):
+        self.table, self.budget, self.tasks, self.goals = table, BUDGET, self, goal_frames
+        table.start(self)
+
+    def goal_frames(self) -> torch.Tensor:
+        return self.goals
+
+    def render(self) -> torch.Tensor:
+        return self.frames
+
+    def act(self, frames: torch.Tensor, active: np.ndarray, steps_left: int) -> np.ndarray:
+        self.frames = frames
+        return self.table.act(self, active, steps_left)
+
+
+def play(agent: Agent | Table, tasks: Tasks, seed: int) -> tuple[np.ndarray, np.ndarray]:
+    """Let the agent play the tasks, whose worlds move with it. Or a table of training frames, in its place.
 
     Returns:
         (B,) bool, the tasks that it solves within the budget, and (B,) how many of its moves ran into a wall or
         into the edge of the board.
     """
-    run = Run(agent, tasks.goal_frames, np.random.default_rng(seed))
+    if isinstance(agent, Table):
+        run = Recall(agent, tasks.goal_frames)
+    else:
+        run = Run(agent, tasks.goal_frames, np.random.default_rng(seed))
     solved, bumps = np.zeros(len(tasks.worlds), bool), np.zeros(len(tasks.worlds), int)
     for left in range(BUDGET, 0, -1):
         active = ~solved
@@ -144,7 +185,7 @@ def play(agent: Agent, tasks: Tasks, seed: int) -> tuple[np.ndarray, np.ndarray]
     return solved, bumps
 
 
-def score(agent: Agent, tasks: Tasks, seed: int = 3) -> dict[str, dict[str, float]]:
+def score(agent: Agent | Table, tasks: Tasks, seed: int = 3) -> dict[str, dict[str, float]]:
     """What the agent solves of the tasks that lead through a door, and of those within a room."""
     solved, bumps = play(agent, tasks, seed)
     kinds = {"through a door": tasks.through, "within a room": ~tasks.through}
@@ -198,16 +239,16 @@ def encoders(seeds: int = 3) -> dict[str, dict[str, float]]:
     return {name: {rows: apart(encode, doors) for rows, doors in OTHERS.items()} for name, encode in named.items()}
 
 
-def record(mazes: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.ndarray]:
+def record(mazes: np.ndarray, rng: np.random.Generator, episodes: int = EPISODES) -> tuple[np.ndarray, np.ndarray]:
     """Episodes like those of L1's training data, each in a maze drawn from the (N, 2) rows of doors.
 
     Returns:
         (E, T, 72, 72, 3) uint8 frames and (E, T, 2) float32 actions.
     """
-    frames = np.empty((EPISODES, FRAMES, 72, 72, 3), np.uint8)
-    actions = np.empty((EPISODES, FRAMES, 2), np.float32)
+    frames = np.empty((episodes, FRAMES, 72, 72, 3), np.uint8)
+    actions = np.empty((episodes, FRAMES, 2), np.float32)
     env = Grid9Env("l1", 5)
-    for episode, doors in enumerate(rng.choice(mazes, EPISODES)):
+    for episode, doors in enumerate(rng.choice(mazes, episodes)):
         env.walls = maze(tuple(doors))
         env.free_cells = np.argwhere(~env.walls)
         frame, _ = env.reset()
@@ -218,30 +259,70 @@ def record(mazes: np.ndarray, rng: np.random.Generator) -> tuple[np.ndarray, np.
     return frames, actions
 
 
-def many_mazes(seed: int, tasks: int) -> dict:
-    """Train the method on many mazes, with the settings of the audited models, and play in mazes that it was shown and
-    in others."""
+def split(dev: bool) -> tuple[np.ndarray, np.ndarray, np.random.Generator]:
+    """The mazes to train on and those to play besides, as (N, 2) and (H, 2) rows of their doors, and the generator
+    that drew them, which goes on to draw the episodes.
+
+    With `dev`, the mazes that are never shown are left alone: the last 15 of the others are not shown either, and
+    stand in for them. The model with a map was developed that way (see `maps.py`).
+    """
     rng = np.random.default_rng(123)
     pairs = np.stack(np.divmod(rng.permutation(GRID_SIZE**2), GRID_SIZE), 1)  # (81, 2) every pair of doors.
     held, shown = pairs[:HELD], pairs[HELD:]
-    frames, actions = record(shown, rng)
+    if dev:
+        held, shown = shown[-DEV:], shown[:-DEV]
+    return shown, held, rng
+
+
+def many(dev: bool) -> tuple[np.ndarray, np.ndarray]:
+    """1,000 episodes in the mazes to train on (see `split`): (E, T, 72, 72, 3) uint8 frames and (E, T, 2) actions.
+    The same every time."""
+    shown, _, rng = split(dev)
+    return record(shown, rng)
+
+
+@cache
+def tensors(dev: bool) -> tuple[torch.Tensor, torch.Tensor]:
+    """The episodes of `many` on the training device: (E, T, patches, pixels) their frames cut into patches, and their
+    (E, T, 2) actions. Kept, so that the models of a run train on one copy: a copy takes 1 GB."""
+    frames, actions = many(dev)
     device = pick_device()
-    patches = cut(torch.from_numpy(frames).permute(0, 1, 4, 2, 3)).to(device)
-    moves = torch.from_numpy(actions).to(device)
+    return cut(torch.from_numpy(frames).permute(0, 1, 4, 2, 3)).to(device), torch.from_numpy(actions).to(device)
+
+
+def fit(seed: int, dev: bool, path: Path) -> None:
+    """Train the method on the episodes of `many`, with the settings of the audited models, and keep the model."""
+    patches, moves = tensors(dev)
     args = parse(["l1", "--seed", str(seed)])
     model = learn(patches, moves, args)
     refine(model, measure(model, patches), moves, args)
-    path = RUNS / f"mazes-{seed}.pt"
     save(model, args, path)
+
+
+def lists(dev: bool, tasks: int) -> dict[str, Callable[[], Tasks]]:
+    """The tasks in the mazes that a model was shown, and in the others. Each list is drawn when it is called, the
+    same every time: playing moves its worlds, so every player needs its own."""
+    places = zip(PLAYED, split(dev)[:2])
+    return {
+        title: lambda mazes=mazes: draw("l1", list(map(tuple, mazes.tolist())), tasks, seed=9)
+        for title, mazes in places
+    }
+
+
+def many_mazes(seed: int, tasks: int) -> dict:
+    """Train the method on many mazes, with the settings of the audited models, and play in mazes that it was shown and
+    in others."""
+    path = RUNS / f"mazes-{seed}.pt"
+    fit(seed, False, path)
     agent = Agent(load(path))
     results = {
         "training seed": seed,
-        "mazes shown": len(shown),
+        "mazes shown": len(split(False)[0]),
         "states found": len(agent.model.known),
-        "true states": int((~maze(TRAINED)).sum()) * len(shown),
+        "true states": int((~maze(TRAINED)).sum()) * len(split(False)[0]),
     }
-    for title, mazes in zip(PLAYED, (shown, held)):
-        results[title] = score(agent, draw("l1", [tuple(doors) for doors in mazes.tolist()], tasks, seed=9))
+    for title, drawn in lists(False, tasks).items():
+        results[title] = score(agent, drawn())
         print(title, json.dumps(results[title]), flush=True)
     return results
 

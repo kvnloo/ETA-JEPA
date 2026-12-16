@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from etajepa.data import MOVES, episodes
+from etajepa.data import MOVES, Episodes, episodes
 from etajepa.plan import SURE, Plan
 
 
@@ -20,10 +20,15 @@ class Table:
     arrive in time. A task gets random moves while its frame or its goal is not among the training frames.
 
     This is what memory can do with the planner's dynamic programming. Where frames repeat exactly it needs no encoder
-    and no predictor, so what it does not solve is what the world model had to learn."""
+    and no predictor, so what it does not solve is what the world model had to learn.
 
-    def __init__(self, level: str):
-        data = episodes(level)
+    Args:
+        level: The level whose training data to remember.
+        data: Other episodes to remember instead (see `mazes.py`).
+    """
+
+    def __init__(self, level: str, data: Episodes | None = None):
+        data = data or episodes(level)
         self.rng = np.random.default_rng(4)
         self.weights = np.random.default_rng(0).integers(1, 2**62, data.frames[0, 0].size, dtype=np.uint64)
         self.known, state = np.unique(self.code(data.frames.reshape(-1, *data.frames.shape[2:])), return_inverse=True)
