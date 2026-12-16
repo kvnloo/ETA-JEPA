@@ -173,3 +173,24 @@ def test_end_to_end_tiny_smoke_and_checkpoint_roundtrip(tmp_path: Path):
     nc_run = FESRun(nc_agent, tasks.goal_frames, np.random.default_rng(0))
     nc_moves = nc_run.act(start_frames, np.ones(4, bool), 25)
     assert nc_moves.shape == (4, 2)
+
+
+def test_octave_arm_order_and_wmaudit_multimaze_policy():
+    """Verify A1_FES_Equiv precedes A2_FES_NoStaticLoss in Octave tie-break order and wmaudit policy adapter runs."""
+    import inspect
+    from wmaudit import rollout
+    from wmaudit.benchmarks.grid9_multimaze import Grid9MultiMazeOOD
+    from etajepa import run_fes_octave_suite as suite
+
+    src = inspect.getsource(suite.run_octave_certification)
+    assert src.index('"A1_FES_Equiv"') < src.index('"A2_FES_NoStaticLoss"')
+
+    torch.manual_seed(0)
+    m = FESWorldModel(torch.from_numpy(MOVES), points=8, plan_dim=8, map_dim=4)
+    m.basis.copy_(torch.eye(8))
+    m.near.fill_(0.5)
+    m.active_dims.fill_(2)
+    agent = FESAgent(m.eval(), online_scene_refine=False, seed_known=False)
+    bench = Grid9MultiMazeOOD("l1", split="unseen", seed=1000, tasks=2)
+    res = rollout(bench, suite.WMAuditFESPolicy(agent, seed=0))
+    assert res.shape == (2,) and res.dtype == np.bool_
