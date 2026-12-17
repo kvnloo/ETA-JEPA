@@ -7,8 +7,13 @@ the training data, and the best possible policy. The bar was set before the firs
   than that lookup (McNemar's exact test on the same tasks, p < 0.05 after Holm's correction);
 - on every benchmark, the agent is within 2 percentage points of the best possible policy.
 
+That lookup is wmaudit's `lookup (pixels)`, which copies recorded actions: the only one with the images that wmaudit
+had then.
+
 A table of the training frames plays the same tasks (`table.Table`). It learns nothing either, and remembers more than
-the lookups: it was added after the audit, to show what memory with planning explains. The bar is as it was.
+the lookups that copy: it was added after the audit, to show what memory with planning explains. Since its version
+0.3.0, wmaudit has a policy of that kind too, `lookup with planning`. Its report lists that one, and says how the
+table compares with it. The bar is as it was.
 
 The result of each benchmark is kept in `results/parts`, so a run that stops can go on where it was.
 """
@@ -19,9 +24,11 @@ import argparse
 import json
 import time
 from dataclasses import asdict, replace
+from importlib.metadata import version
 from pathlib import Path
 
 from wmaudit import Audit, audit, rollout, stats
+from wmaudit.audit import PLANNING
 from wmaudit.benchmarks import GRID9, GRID9_FAR
 from wmaudit.benchmarks.grid9 import Grid9
 from wmaudit.report import SIGNIFICANT, Scores, markdown, table
@@ -32,15 +39,15 @@ from etajepa.train import RUNS, load
 
 NAME = "ETA-JEPA"
 LOOKUP, BEST = "lookup (pixels)", "best possible"
-TABLE = "lookup (table)"  # Not one of wmaudit's policies: `table.Table`, named so that its report lists it with them.
-NOTE = f"`{TABLE}` is not one of wmaudit's policies: it is the table of the training frames (`table.Table`)."
+PLANNED = f"{PLANNING} (pixels)"  # wmaudit's policy of the table's kind, with the table's inputs: the images.
+TABLE = "table"  # `table.Table` in an audit, for `verdicts`. Not one of wmaudit's policies, so not in its report.
 MARGIN = 0.02  # How far below the best possible policy the agent may be.
 BENCHMARKS = {f"grid9-{level}": (level, False) for level in GRID9} | {
     f"grid9-{level}-far": (level, True) for level in GRID9_FAR
 }
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
-# Copies of files in wmaudit's repository at v0.2.0: its own audits of Grid9, with the same seeds, and the scores
+# Copies of files in wmaudit's repository at v0.4.0: its own audits of Grid9, with the same seeds, and the scores
 # that CleanJepa published.
 REPORTS = [ROOT / "reference" / "wmaudit-grid9.json", ROOT / "reference" / "wmaudit-grid9-far.json"]
 PUBLISHED = ROOT / "reference" / "cleanjepa-grid9-2026-12-06.json"
@@ -56,7 +63,8 @@ def run(benchmark: str, seeds: list[int], prefix: str = "") -> dict:
     theirs = bench.tasks.rollout(CleanJepaPolicy(agent, bench.budget), bench.budget)
     graph = {"states": agent.graph.count, "from the training data": len(agent.model.known), "closed": agent.closed}
     published = {"solved": int(theirs["success"].sum()), "tasks": len(theirs["success"])}
-    return {"audit": asdict(result), "published": published, "graph": graph}
+    counts = {key: value for key, value in asdict(result).items() if value is not None}  # As in wmaudit's reports.
+    return {"wmaudit": version("wmaudit"), "audit": counts, "published": published, "graph": graph}
 
 
 def remember(benchmark: str, seeds: list[int]) -> dict:
@@ -78,9 +86,9 @@ def with_table(result: Audit, remembered: dict) -> Audit:
     return replace(result, solved=solved, outcomes=outcomes)
 
 
-def without(result: Audit, policy: str) -> Audit:
-    """An audit without one of its policies."""
-    solved = {name: count for name, count in result.solved.items() if name != policy}
+def without(result: Audit, *policies: str) -> Audit:
+    """An audit without some of its policies."""
+    solved = {name: count for name, count in result.solved.items() if name not in policies}
     return replace(result, solved=solved, outcomes={name: result.outcomes[name] for name in solved})
 
 
@@ -177,6 +185,37 @@ def summary(rows: list[dict]) -> str:
     )
 
 
+def beside(audits: list[Audit]) -> str:
+    """What stands above wmaudit's report: why the table of the training frames is not in it, how the table compares
+    with wmaudit's lookup that plans on the same images, and where only wmaudit's lookups that plan raise its flag."""
+    apart = []
+    for result in audits:
+        theirs, ours = result.outcomes[PLANNED], result.outcomes[TABLE]
+        only = [sum(a == "1" and b == "0" for a, b in zip(x, y)) for x, y in ((theirs, ours), (ours, theirs))]
+        if any(only):
+            apart.append(f"{only[0]} to {only[1]} on {result.name}")
+    text = (
+        f"The policies in this report are wmaudit's own. Since its version 0.3.0 they include `{PLANNING}`, which "
+        "plans on the recorded moves, like the table of the training frames above (`table.Table`). So the table is not "
+        f"listed again. With the images, the two solve the same tasks on {len(audits) - len(apart)} of {len(audits)} "
+        "benchmarks."
+    )
+    if apart:
+        text += f" Tasks that only wmaudit's lookup solves, to those that only the table solves: {listed(apart)}."
+    reference = [without(result, NAME, TABLE) for result in audits]
+    copying = [without(result, *(name for name in result.solved if name.startswith(PLANNING))) for result in reference]
+    raised = [r.name for r, copies in zip(reference, copying) if lookup_flag(r) and not lookup_flag(copies)]
+    if raised:
+        text += f" On {listed(raised)}, wmaudit's lookup flag is raised only by its lookups that plan."
+    return text
+
+
+def listed(names: list[str]) -> str:
+    """Names as they stand in a sentence: "a, b and c"."""
+    *first, last = names
+    return f"{', '.join(first)} and {last}" if first else last
+
+
 def same_as_reports(audits: list[Audit]) -> str:
     """Whether wmaudit's own policies solved as many tasks here as in wmaudit's stored reports, which used the same
     seeds if they have as many runs."""
@@ -239,19 +278,14 @@ def main(argv: list[str] | None = None) -> None:
                 f"{benchmark}: the table solves {part['table']['solved']} ({time.time() - started:.0f} s)", flush=True
             )
         parts[benchmark] = part
+    if any(part.get("wmaudit") != version("wmaudit") for part in parts.values()):
+        raise SystemExit(f"{args.out}/parts holds results of another version of wmaudit: move them away")
     audits = [with_table(Audit(**part["audit"]), part["table"]) for part in parts.values()]
     if any(result.seeds != seeds for result in audits):
         raise SystemExit(f"{args.out}/parts holds results of other seeds: move them away, or pass their --runs")
     rows = verdicts(audits)
-    # For wmaudit's report, the agent is a model whose score is published, not one of the policies that learn nothing.
-    reference = [without(result, NAME) for result in audits]
-    raised = [r.name for r in reference if lookup_flag(r) and not lookup_flag(without(r, TABLE))]
-    note = NOTE
-    if raised:
-        note += (
-            f" Counted as a lookup, it raises wmaudit's lookup flag on {' and '.join(raised)}, where wmaudit's own "
-            "lookups do not."
-        )
+    # wmaudit's report has its own policies only. The agent is a model whose score is published, and the table is ours.
+    reference = [without(result, NAME, TABLE) for result in audits]
     scores = Scores(
         audits[0].total,
         {result.name: {NAME: result.solved[NAME]} for result in audits},
@@ -261,12 +295,13 @@ def main(argv: list[str] | None = None) -> None:
     report = "\n\n".join(
         [
             f"# {NAME} on Grid9",
-            f"{args.runs} draws of {audits[0].tasks} fresh tasks for each benchmark, with wmaudit's seeds.",
+            f"{args.runs} draws of {audits[0].tasks} fresh tasks for each benchmark, with wmaudit's seeds. Played with "
+            f"wmaudit {version('wmaudit')}.",
             summary(rows),
             same_as_reports(audits),
             on_published(parts),
             markdown(reference, scores)
-            .replace("# Benchmark audit", f"## wmaudit's report\n\n{note}", 1)
+            .replace("# Benchmark audit", f"## wmaudit's report\n\n{beside(audits)}", 1)
             .replace("\n## ", "\n### "),
         ]
     )

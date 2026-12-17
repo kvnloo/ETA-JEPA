@@ -12,9 +12,10 @@ license-files = ["LICENSE"]
 requires-python = ">=3.10"
 keywords = ["world models", "JEPA", "planning", "Grid9", "benchmark"]
 dependencies = [
-    # Exactly this version: `evaluate.py` adds a policy called "lookup (table)" to wmaudit's report, and a wmaudit
-    # that has a baseline of that name would show it twice or write over it. Its `grid9` extra brings CleanJepa.
-    "wmaudit[grid9]==0.2.0",
+    # Exactly this version: the audit in `results/` was played with it, and `evaluate.py` compares what wmaudit's
+    # policies solve with wmaudit's own reports of that version (`reference/`). A later wmaudit may bring policies
+    # that those do not have, as 0.3.0 brought the lookup that plans. Its `grid9` extra brings CleanJepa.
+    "wmaudit[grid9]==0.4.0",
     "torch>=2",
     "numpy>=1.24",
 ]

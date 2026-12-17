@@ -1,8 +1,13 @@
 """A reference that learns nothing: a table of the training frames, planned on like the agent's graph.
 
-wmaudit's lookups copy recorded pieces of episodes. This remembers more: which frame each recorded move led to, from
-every frame. Where the frames of a level repeat exactly, that is a complete model of the level, and dynamic programming
-on it needs no encoder and no predictor. So what the table does not solve is what a world model has to learn.
+wmaudit's first lookups copy recorded pieces of episodes. This remembers more: which frame each recorded move led to,
+from every frame. Where the frames of a level repeat exactly, that is a complete model of the level, and dynamic
+programming on it needs no encoder and no predictor. So what the table does not solve is what a world model has to
+learn.
+
+Since its version 0.3.0, wmaudit has a lookup of this kind too (`wmaudit.PlanningLookup`, "lookup with planning" in its
+reports), and `evaluate.py` sets the two side by side. The table stays: it picks its moves as the agent does, and it
+also remembers the mazes of `mazes.py`, which are no benchmark of wmaudit's.
 """
 
 from __future__ import annotations

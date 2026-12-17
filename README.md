@@ -9,7 +9,7 @@
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.10%2B-3776ab" alt="Python 3.10 or newer"></a>
   <a href="pyproject.toml"><img src="https://img.shields.io/badge/pytorch-2%2B-ee4c2c" alt="PyTorch 2 or newer"></a>
   <a href="https://github.com/HappyFox001/CleanJepa"><img src="https://img.shields.io/badge/benchmark-CleanJepa%20Grid9-257de0" alt="Benchmark: CleanJepa's Grid9"></a>
-  <a href="https://github.com/plouis01/wmaudit"><img src="https://img.shields.io/badge/audited%20with-wmaudit%200.2.0-f47230" alt="Audited with wmaudit 0.2.0"></a>
+  <a href="https://github.com/plouis01/wmaudit"><img src="https://img.shields.io/badge/audited%20with-wmaudit%200.4.0-f47230" alt="Audited with wmaudit 0.4.0"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-101828" alt="MIT licence"></a>
 </p>
 
@@ -50,8 +50,8 @@ to reach, and wmaudit measures how much of a score memory alone explains.
 - **It reaches the ceiling.** On all ten benchmarks, the agent solves as many tasks as the best possible policy: every
   task that can be solved, up to the luck of the slips in L4.
 - **Most of that is not learning.** A table of the training frames, planned on in the same way, does as well on seven
-  of the ten. The world model is needed where no frame repeats (L2, with nearby and with distant goals) and for the
-  states of L3 that the training data lacks.
+  of the ten, and so does wmaudit's own lookup that plans on the recorded moves. The world model is needed where no
+  frame repeats (L2, with nearby and with distant goals) and for the states of L3 that the training data lacks.
 - **Training is a lottery on L2.** 3 of 10 initialisations never find the agent. The training loss shows it, so
   `train.py` now starts such a run over. The audited models are first attempts with seed 0.
 - **It cannot read a maze.** Of the walls, the encoder passes on only their mean position, so doors in rows 1 and 7
@@ -101,10 +101,11 @@ solved 2,929 where 2,926.2 are expected.
 
 ### What memory explains
 
-The lookups of wmaudit 0.2.0 copy recorded pieces of episodes, one action at a time. A table of the training frames
-remembers more (`table.Table`): every distinct frame is a state, the recorded moves say where each move led from it
-and how often, and the agent's dynamic programming picks the moves. It learns nothing and has no encoder. It was added
-after the audit, as a reference, and is not part of the bar.
+The two lookups in the table above copy recorded pieces of episodes, one action at a time. wmaudit had no others when
+the audit first ran, with its version 0.2.0. A table of the training frames remembers more (`table.Table`): every
+distinct frame is a state, the recorded moves say where each move led from it and how often, and the agent's dynamic
+programming picks the moves. It learns nothing and has no encoder. It was added after the audit, as a reference, and
+is not part of the bar.
 
 On seven benchmarks it solves as many tasks as the agent, give or take the slips of L4 (1,000 against the agent's 999
 there, and 976 against 985 with distant goals, where the best policy is expected to solve 974.8). The frames of those
@@ -121,9 +122,36 @@ ceiling takes planning, not learning. The world model adds something on the othe
   both frames, but too little of what lies between them. In all, 977 to the agent's 1,000.
 
 So reaching the ceiling shows two things about the learned model: it ignores what the actions do not move, and it
-places states that it has never seen. The rest is memory and planning. It also means that the lookups of wmaudit
-0.2.0 underestimate what memory can do in worlds this small: counted as a lookup, the table raises wmaudit's lookup
-flag on grid9-l1-far and grid9-l4-far, where wmaudit's own lookups solve a third of the tasks at most.
+places states that it has never seen. The rest is memory and planning.
+
+Since its version 0.3.0, wmaudit has such a reference of its own, `lookup with planning`: frames that are identical in
+a view are one state, and it plans on the recorded moves. The audit was run again with wmaudit 0.4.0 to bring it into
+the report (see [Reproduce](#reproduce)). Tasks solved of the same 1,000 per benchmark:
+
+| Benchmark | Table of the training frames | Lookup with planning (pixels) | Lookup with planning (state) | ETA-JEPA |
+| --- | ---: | ---: | ---: | ---: |
+| grid9-l0 | 1,000 | 1,000 | 1,000 | 1,000 |
+| grid9-l1 | 1,000 | 1,000 | 1,000 | 1,000 |
+| grid9-l2 | 188 | 186 | 1,000 | 1,000 |
+| grid9-l3 | 977 | 978 | 998 | 1,000 |
+| grid9-l4 | 1,000 | 1,000 | 1,000 | 999 |
+| grid9-l5 | 1,000 | 1,000 | 1,000 | 1,000 |
+| grid9-l0-far | 1,000 | 1,000 | 1,000 | 1,000 |
+| grid9-l1-far | 975 | 975 | 975 | 975 |
+| grid9-l2-far | 0 | 0 | 975 | 975 |
+| grid9-l4-far | 976 | 974 | 974 | 985 |
+
+- **With the images, it is the table again.** The two were written apart, and solve the same tasks on seven
+  benchmarks. On the other three their counts are two tasks apart at most: on L2, where both move at random, and on
+  L3 and on L4 with distant goals, where chance decides a few tasks.
+- **With the true states, it solves L2 as well:** 1,000 tasks, and 975 with distant goals. Those states leave out the
+  flicker and the distractor. So what the model adds on L2 is to find the state in the frame: once the states are
+  known, planning on the recorded moves does the rest. On L3 it solves 998: there it is also told that only the block
+  has to arrive, which a goal frame does not say. wmaudit's report finds no clear difference between this lookup and
+  the agent on any of the ten benchmarks.
+- **wmaudit's lookup flag is now raised on all ten benchmarks.** It says that memory covers more than half of the way
+  from the floor to the ceiling. On grid9-l1-far, grid9-l2-far and grid9-l4-far only the lookups that plan raise it:
+  those that copy solve 334 of the 1,000 tasks at most there.
 
 ### CleanJepa's published tasks
 
@@ -162,21 +190,29 @@ and 999 of 1,000 tasks, and the agent all 1,000: 4 tasks to 0 and 1 to 0 (p = 0.
 test of significance against 99.6%, so the test asked for more than 1,000 tasks can show. It was written before the
 first run and stands as written.
 
+The lookup of the first test is wmaudit's `lookup (pixels)`, which copies: the only lookup with the images that wmaudit
+had when the bar was written. Its lookup that plans came later, and the bar was not moved to it. Against that one,
+wmaudit's report finds the agent better on three benchmarks (L3, and L2 with nearby and with distant goals) and no
+clear difference on the other seven.
+
 How the numbers were kept honest:
 
 - The model trains on frames and actions. The true states are used in `diagnose.py`, in the tests and in the
   diagnostics quoted below, to check what a model learned, and nowhere in training or planning.
-- Everything was developed on tasks of other seeds (`diagnose.DEV_SEEDS`). The tasks of the audit were played once,
-  with the models in `runs/`, which have not been trained again since.
+- Everything was developed on tasks of other seeds (`diagnose.DEV_SEEDS`). The tasks of the audit were first played
+  on 15 December 2026, with the models in `runs/`, which have not been trained again since. Two days later the same
+  models played them a second time, only to move the report to wmaudit 0.4.0 (see [Reproduce](#reproduce)): every
+  task came out as before.
 - Every training run up to the audit used seed 0, the default. No seed was picked.
 - One method and one set of settings for all six levels, and one model per level, as in CleanJepa's own results.
 - No task learns from another: each plans on its own copy of the agent's graph (`policy.Run`).
 - wmaudit's policies are run again on the same tasks, and solve exactly as many as in wmaudit's own reports of Grid9
   (`reference/wmaudit-grid9*.json`).
-- Five things came after the audit, and none changes the audited models or their moves: the table of the training
-  frames, which then played the audit's tasks once; the rule that starts a failed training run over (see below); the
-  variants below, on development tasks; the other mazes below, which are not among Grid9's tasks; and the map of the
-  frame, which only a model for those mazes has.
+- Six things came after the audit, and none changes the audited models or their moves: the table of the training
+  frames, which then played the audit's tasks; the rule that starts a failed training run over (see below); the
+  variants below, on development tasks; the other mazes below, which are not among Grid9's tasks; the map of the
+  frame, which only a model for those mazes has; and the second run of the audit, which brought wmaudit's lookups
+  that plan into its report.
 
 ## How it works
 
@@ -507,7 +543,7 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[test]"
 .venv/bin/python -m etajepa.mazes --train              # Trains the method on 60 mazes again: see the warning below.
 .venv/bin/python -m etajepa.train l0 --name new-l0     # And l1 to l5. Four to eight minutes each on an Apple M2.
 .venv/bin/python -m etajepa.diagnose l0 --name new-l0  # Against the true states, and on tasks of development seeds.
-.venv/bin/python -m etajepa.evaluate --prefix new- --out results-new  # The audit of those models: two hours.
+.venv/bin/python -m etajepa.evaluate --prefix new- --out results-new  # The audit of those models: 40 minutes.
 ```
 
 > [!WARNING]
@@ -530,14 +566,20 @@ ignores them.
 The figures of this page are drawn by the scripts in `assets/`, from `results/` and `runs/`. They need matplotlib:
 `.venv/bin/pip install -e ".[figures]"`.
 
-The installation brings [wmaudit](https://github.com/plouis01/wmaudit) 0.2.0, and with it CleanJepa. The version of
-wmaudit is pinned: `evaluate.py` adds the table of the training frames to wmaudit's report as a policy of its own,
-`lookup (table)`, and a wmaudit that has a baseline of that name would show it twice or write over it.
+The installation brings [wmaudit](https://github.com/plouis01/wmaudit) 0.4.0, and with it CleanJepa. The version of
+wmaudit is pinned, because an audit belongs to one version: `evaluate.py` holds what wmaudit's policies solve against
+wmaudit's own reports, as its repository has them at that version (`reference/`), and refuses counts that another
+version played. A later wmaudit may bring policies that these files lack, as 0.3.0 brought the lookup that plans.
 
-The audit ran with Python 3.14.0, torch 2.9.1, numpy 2.4.1 and CleanJepa 0.5.1, on an Apple M2 and its GPU. A new
-installation gets the newest CleanJepa, which was 1.1.0 on 15 December 2026. With that one, the audited models score
-the same: on each of the ten benchmarks, CleanJepa's 50 published tasks and the first 50 tasks of the audit were
-played again, and those of the audit came out the same task by task.
+The audit first ran on 15 December 2026 with wmaudit 0.2.0, and again on 17 December with wmaudit 0.4.0: the same
+models, tasks and seeds. `results/` has the second run. In it, the agent, the table and every policy of the first run
+solved the same tasks as before, one for one, and wmaudit's two lookups that plan are new. The first run's report is
+[in the history](https://github.com/plouis01/ETA-JEPA/blob/cdf0d8297d5927139f4f511b671effad080b79a4/results/audit.md).
+
+Both runs used Python 3.14.0, torch 2.9.1, numpy 2.4.1 and CleanJepa 0.5.1, on the Apple M2 that trained the models
+on its GPU. A new installation gets the newest CleanJepa, which was 1.1.0 on 17 December 2026. With that one, the
+audited models score the same: on each of the ten benchmarks, CleanJepa's 50 published tasks and the first 50 tasks
+of the audit were played again, and those of the audit came out the same task by task.
 
 ## Files
 
@@ -554,9 +596,10 @@ played again, and those of the audit came out the same task by task.
 - `results/`: the audit's report and counts, task by task, the variants' counts, and those of the mazes: `mazes.*`
   for the models without a map, `maps.*` for the one with a map.
 - `assets/`: the figures of this page, and the scripts that draw them.
-- `reference/`: copies of three files of wmaudit's repository at its version 0.2.0. Two are its own audits of Grid9,
+- `reference/`: copies of three files of wmaudit's repository at its version 0.4.0. Two are its own audits of Grid9,
   with the seeds of this audit. The third has the scores that CleanJepa published on 6 December 2026.
 - `tests/`: each part on inputs whose answer is known, the planner and the table against wmaudit's exact solver, a
-  small model trained end to end, what the encoder cannot show of a maze, and what a map shows of one.
+  small model trained end to end, what the encoder cannot show of a maze, what a map shows of one, and that the
+  audit's report is what its stored counts give.
 
 MIT licence: see [LICENSE](LICENSE).
