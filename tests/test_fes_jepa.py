@@ -179,7 +179,8 @@ def test_octave_arm_order_and_wmaudit_multimaze_policy():
     """Verify A1_FES_Equiv precedes A2_FES_NoStaticLoss in Octave tie-break order and wmaudit policy adapter runs."""
     import inspect
     from wmaudit import rollout
-    from wmaudit.benchmarks.grid9_multimaze import Grid9MultiMazeOOD
+    # Grid9MultiMazeOOD is not in a wmaudit release yet (the pin is 0.2.0); it lives on wmaudit's neon/octave-gate.
+    Grid9MultiMazeOOD = pytest.importorskip("wmaudit.benchmarks.grid9_multimaze").Grid9MultiMazeOOD
     from etajepa import run_fes_octave_suite as suite
 
     src = inspect.getsource(suite.run_octave_certification)

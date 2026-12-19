@@ -1130,6 +1130,14 @@ def run_wmaudit_multimaze_cert(
     from wmaudit.audit import PLANNING
     from wmaudit.benchmarks import find as wmaudit_find
 
+    try:
+        import wmaudit.benchmarks.grid9_multimaze  # noqa: F401
+    except ModuleNotFoundError as exc:
+        raise SystemExit(
+            "--only-grid9-and-wmaudit needs wmaudit's Grid9MultiMazeOOD benchmark, which no wmaudit release has yet "
+            "(this package pins 0.2.0). Install wmaudit from its neon/octave-gate branch, or pass --skip-wmaudit."
+        ) from exc
+
     bench_name = f"grid9-multimaze-{level}"
     print(f"\n==================== WMAUDIT MULTI-MAZE CERT: {bench_name} ====================", flush=True)
     t0 = time.time()
